@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tu selección de proyectos · Connecta Capital</title>
+<link rel="icon" href="assets/isotipo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+<header class="top"><div class="wrap row between" style="padding-top:12px;padding-bottom:12px">
+<img src="assets/logo.png" alt="Connecta Capital" style="height:42px;width:auto">
+<div class="row"><span class="muted" style="font-size:14px" id="quien"></span><a class="btn sm wa" id="wa-top" href="https://wa.me/56979705286">Escribir a mi asesor</a></div>
+</div></header>
+<section class="hero"><div class="wrap" style="padding-top:48px;padding-bottom:44px;display:flex;flex-direction:column;gap:14px">
+<div class="eyebrow" style="color:#D9B36C">Tu portal de inversión</div>
+<h1 id="hola"></h1>
+<p id="msg" style="margin:0;font-size:18px;line-height:1.55;color:#D5DCE4;max-width:760px"></p>
+<div class="row" id="resumen" style="gap:28px;padding-top:6px"></div>
+</div></section>
+<main class="wrap" style="padding-top:36px;padding-bottom:56px;display:flex;flex-direction:column;gap:28px">
+<div class="row between"><div><h2 style="font-size:30px">Tus proyectos</h2><p class="muted" style="margin:4px 0 0;font-size:15px">Revísalos con calma y marca qué te parece cada uno. Tu asesor verá tus respuestas.</p></div>
+<label class="fld" style="flex:0 1 240px">Valor de la UF para simular ($)<input type="number" id="vuf" value="40000"></label></div>
+<div class="cards" id="lista"></div>
+<section class="panel" id="comp"></section>
+<section class="panel" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#0B1927;color:#fff;border-color:#0B1927">
+<div><h2 style="font-size:26px">¿Listo para el siguiente paso?</h2><p style="margin:6px 0 0;font-size:15px;color:#C3CCD6" id="cta-txt"></p></div>
+<div class="row"><a class="btn wa" id="wa-resp" href="#">Enviar mis respuestas por WhatsApp</a><a class="btn gold" href="https://calendly.com/connectacapital/30min">Agendar reunión</a></div>
+</section>
+<p class="muted" style="margin:0;font-size:12px;line-height:1.5">Valores “desde”, referenciales y sujetos a confirmación de cada inmobiliaria. Las simulaciones no incluyen gastos comunes, contribuciones ni seguros, y dependen de la evaluación bancaria.</p>
+</main>
+<script src="assets/proyectos.js"></script>
+<script>
+(function () {
+  const { LS, esc, fmt, dec, dividendo } = CC, $ = (s) => document.querySelector(s);
+  const tok = dec(location.hash.slice(1)) || { n: 'Fernanda Araya', a: 'Diego Lastra', m: 'Te dejo los tres proyectos que vimos en la reunión para que los revises con calma.', k: 'demo-fernanda', p: ['eco-quilin', 'carmen-marin', 'vima'] };
+  const ps = (tok.p || []).map((x) => typeof x === 'string' ? CC.todos().find((p) => p.id === x) : Object.assign({ fotos: [], amen: [] }, x, (CC.todos().find((p) => p.id === x.id) || {}))).filter(Boolean);
+  const key = 'cc_cli_' + (tok.k || 'x'), resp = LS.get(key, {}), gi = {}, sim = {};
+  const nombre = (tok.n || 'Hola').split(' ')[0], WA = 'https://wa.me/56979705286?text=';
+  $('#hola').textContent = 'Hola ' + nombre + ', esta es tu selección.';
+  $('#msg').textContent = tok.m || '';
+  $('#quien').textContent = 'Asesor: ' + (tok.a || 'Connecta Capital');
+  document.title = 'Selección de ' + (tok.n || 'cliente') + ' · Connecta Capital';
+  const R = { si: 'Me interesa', du: 'Tengo dudas', no: 'No es para mí' };
+  function card(p) {
+    const r = resp[p.id] || {}, i = gi[p.id] || 0, n = (p.fotos || []).length, s = sim[p.id] || { pie: 20, arr: '' };
+    const uf = Number($('#vuf').value) || 40000, pie = p.uf * s.pie / 100, dv = dividendo(p.uf - pie, 4.5, 30, uf), fl = s.arr ? Number(s.arr) - dv : null;
+    return `<article class="card" style="flex:1 1 340px">
+<div class="media" style="height:220px">${n ? `<img src="${esc(p.fotos[i])}" alt="${esc(p.nombre)}, foto ${i + 1} de ${n}">` : `<div class="ph">${esc(p.nombre)}</div>`}<span class="tag l">${esc(p.entregaTxt)}</span>
+${n > 1 ? `<button type="button" class="gal p" data-foto="${p.id}" data-d="-1" aria-label="Foto anterior">‹</button><button type="button" class="gal n" data-foto="${p.id}" data-d="1" aria-label="Foto siguiente">›</button><span class="cnt">${i + 1} / ${n}</span>` : ''}</div>
+<div class="body"><div class="meta" style="text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:12px">${esc(p.inmo)} · ${esc(p.comuna)}</div>
+<div class="row between" style="align-items:baseline;flex-wrap:nowrap"><h3 style="font-size:24px">${esc(p.nombre)}</h3><div class="uf" style="font-size:22px">UF ${fmt(p.uf)}</div></div>
+<div class="row" style="gap:6px">${p.tipos.map((t) => `<span class="chip grey">${t === 'Estudio' ? 'Estudio' : t.replace('D', ' dorm.')}</span>`).join('')}${(p.amen || []).slice(0, 3).map((a) => `<span class="chip">${esc(a)}</span>`).join('')}</div>
+<p class="desc">${esc(p.desc)}</p>
+<div class="out" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<label class="fld">Pie (%)<input type="number" min="5" max="90" value="${s.pie}" data-sim="${p.id}" data-k="pie"></label>
+<label class="fld">Arriendo esperado ($)<input type="number" value="${esc(s.arr)}" placeholder="Opcional" data-sim="${p.id}" data-k="arr"></label>
+<div>Pie a juntar<strong>UF ${fmt(pie)}</strong></div><div>Dividendo estimado<strong>$${fmt(dv)}</strong></div>
+${fl === null ? '' : `<div class="hi" style="grid-column:1/-1">Flujo mensual con ese arriendo<strong style="color:${fl >= 0 ? '#0A7C7E' : '#A8322A'}">${fl >= 0 ? '+$' : '−$'}${fmt(Math.abs(fl))}</strong></div>`}</div>
+<div class="react">${Object.entries(R).map(([k, l]) => `<button type="button" class="btn sm ${k}" aria-pressed="${r.r === k}" data-r="${k}" data-id="${p.id}">${l}</button>`).join('')}</div>
+<label class="fld">Mis notas o dudas<textarea data-nota="${p.id}" placeholder="Ej.: ¿cuánto son los gastos comunes?">${esc(r.t || '')}</textarea></label>
+${p.ficha ? `<a class="btn sm" href="${p.ficha}">Ver ficha completa y recorrido 3D</a>` : ''}
+</div></article>`;
+  }
+  function render(focus) {
+    $('#lista').innerHTML = ps.length ? ps.map(card).join('') : '<div class="empty">Este link no trae proyectos. Pídele a tu asesor que te lo envíe nuevamente.</div>';
+    const v = Object.values(resp), c = (k) => ps.filter((p) => (resp[p.id] || {}).r === k).length;
+    $('#resumen').innerHTML = [[ps.length, 'proyectos elegidos para ti'], ['UF ' + fmt(Math.min(...ps.map((p) => p.uf))), 'valor más bajo'], [c('si'), 'marcados “me interesa”']].map(([a, b]) => `<div style="font-size:14px;color:#D5DCE4"><strong style="display:block;font:700 30px 'Space Grotesk',sans-serif;color:#fff">${a}</strong>${b}</div>`).join('');
+    const fila = (l, f) => `<tr><th>${l}</th>${ps.map((p) => `<td>${f(p)}</td>`).join('')}</tr>`;
+    $('#comp').innerHTML = `<h2 style="font-size:24px;margin-bottom:10px">Compáralos lado a lado</h2><div class="scroll"><table><tbody>${fila('Proyecto', (p) => `<strong>${esc(p.nombre)}</strong>`)}${fila('Desde', (p) => `<span class="uf" style="font-size:17px">UF ${fmt(p.uf)}</span>`)}${fila('Comuna', (p) => esc(p.comuna))}${fila('Inmobiliaria', (p) => esc(p.inmo))}${fila('Tipologías', (p) => esc(p.tipos.join(' · ')))}${fila('Entrega', (p) => esc(p.entregaTxt))}${fila('Tu opinión', (p) => (resp[p.id] || {}).r ? `<span class="chip${resp[p.id].r === 'du' ? ' gold' : resp[p.id].r === 'no' ? ' grey' : ''}">${R[resp[p.id].r]}</span>` : '<span class="muted">Sin marcar</span>')}</tbody></table></div>`;
+    const lin = ps.map((p) => { const r = resp[p.id] || {}; return '• ' + p.nombre + ': ' + (R[r.r] || 'sin marcar') + (r.t ? ' — ' + r.t : ''); }).join('\n');
+    $('#wa-resp').href = WA + encodeURIComponent('Hola ' + (tok.a || '').split(' ')[0] + ', soy ' + (tok.n || '') + '. Revisé mi selección:\n' + lin);
+    $('#wa-top').href = WA + encodeURIComponent('Hola ' + (tok.a || '').split(' ')[0] + ', soy ' + (tok.n || '') + ' y tengo una consulta sobre mi selección de proyectos.');
+    $('#cta-txt').textContent = c('si') ? 'Marcaste ' + c('si') + (c('si') === 1 ? ' proyecto' : ' proyectos') + ' como “me interesa”. Envíale tus respuestas a ' + (tok.a || 'tu asesor') + ' para avanzar.' : 'Marca los proyectos que te interesan y envíale tus respuestas a ' + (tok.a || 'tu asesor') + '.';
+    if (focus) { const el = document.querySelector(focus); if (el) { el.focus(); if (el.setSelectionRange && el.type !== 'number') el.setSelectionRange(el.value.length, el.value.length); } }
+  }
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-foto]'), r = e.target.closest('[data-r]');
+    if (f) { const p = ps.find((x) => x.id === f.dataset.foto), n = p.fotos.length; gi[p.id] = ((gi[p.id] || 0) + Number(f.dataset.d) + n) % n; render(); }
+    if (r) { const id = r.dataset.id, cur = resp[id] || {}; resp[id] = Object.assign(cur, { r: cur.r === r.dataset.r ? '' : r.dataset.r }); LS.set(key, resp); render(); }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.sim) { sim[t.dataset.sim] = Object.assign(sim[t.dataset.sim] || { pie: 20, arr: '' }, { [t.dataset.k]: t.value }); render(); }
+    else if (t.dataset.nota) { resp[t.dataset.nota] = Object.assign(resp[t.dataset.nota] || {}, { t: t.value.trim() }); LS.set(key, resp); render(); }
+    else if (t.id === 'vuf') render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
